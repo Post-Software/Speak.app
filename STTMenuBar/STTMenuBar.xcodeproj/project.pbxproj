@@ -10,6 +10,7 @@
 		A1A1A1A10000000100000001 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1A1A1A10000000100000011 /* AppDelegate.swift */; };
 		A1A1A1A10000000100000002 /* HotKeyMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1A1A1A10000000100000012 /* HotKeyMonitor.swift */; };
 		A1A1A1A10000000100000003 /* AudioRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1A1A1A10000000100000013 /* AudioRecorder.swift */; };
+		A1A1A1A1000000010000F001 /* RecordingIndicator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1A1A1A1000000010000F002 /* RecordingIndicator.swift */; };
 		A1A1A1A10000000100000004 /* SystemSounds.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1A1A1A10000000100000014 /* SystemSounds.swift */; };
 		A1A1A1A10000000100000005 /* PasteController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1A1A1A10000000100000015 /* PasteController.swift */; };
 		A1A1A1A10000000100000006 /* TranscriptionRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1A1A1A10000000100000016 /* TranscriptionRunner.swift */; };
@@ -59,6 +60,7 @@
 		A1A1A1A10000000100000011 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		A1A1A1A10000000100000012 /* HotKeyMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotKeyMonitor.swift; sourceTree = "<group>"; };
 		A1A1A1A10000000100000013 /* AudioRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioRecorder.swift; sourceTree = "<group>"; };
+		A1A1A1A1000000010000F002 /* RecordingIndicator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingIndicator.swift; sourceTree = "<group>"; };
 		A1A1A1A10000000100000014 /* SystemSounds.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemSounds.swift; sourceTree = "<group>"; };
 		A1A1A1A10000000100000015 /* PasteController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasteController.swift; sourceTree = "<group>"; };
 		A1A1A1A10000000100000016 /* TranscriptionRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptionRunner.swift; sourceTree = "<group>"; };
@@ -137,6 +139,7 @@
 				A1A1A1A10000000100000011 /* AppDelegate.swift */,
 				A1A1A1A10000000100000012 /* HotKeyMonitor.swift */,
 				A1A1A1A10000000100000013 /* AudioRecorder.swift */,
+				A1A1A1A1000000010000F002 /* RecordingIndicator.swift */,
 				A1A1A1A10000000100000014 /* SystemSounds.swift */,
 				A1A1A1A10000000100000015 /* PasteController.swift */,
 				A1A1A1A10000000100000016 /* TranscriptionRunner.swift */,
@@ -370,6 +373,7 @@
 				A1A1A1A10000000100000001 /* AppDelegate.swift in Sources */,
 				A1A1A1A10000000100000002 /* HotKeyMonitor.swift in Sources */,
 				A1A1A1A10000000100000003 /* AudioRecorder.swift in Sources */,
+				A1A1A1A1000000010000F001 /* RecordingIndicator.swift in Sources */,
 				A1A1A1A10000000100000004 /* SystemSounds.swift in Sources */,
 				A1A1A1A10000000100000005 /* PasteController.swift in Sources */,
 				A1A1A1A10000000100000006 /* TranscriptionRunner.swift in Sources */,
