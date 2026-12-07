@@ -12,6 +12,7 @@ final class Settings: ObservableObject {
         static let pythonPath = "pythonPath"
         static let useTypingFallback = "useTypingFallback"
         static let prewarmOnLaunch = "prewarmOnLaunch"
+        static let showRecordingIndicator = "showRecordingIndicator"
 
         static let activeModelID = "activeModelID"
         static let modelSetupCompleted = "modelSetupCompleted"
@@ -51,6 +52,10 @@ final class Settings: ObservableObject {
         didSet { UserDefaults.standard.set(prewarmOnLaunch, forKey: Keys.prewarmOnLaunch) }
     }
 
+    @Published var showRecordingIndicator: Bool {
+        didSet { UserDefaults.standard.set(showRecordingIndicator, forKey: Keys.showRecordingIndicator) }
+    }
+
     @Published var activeModelID: String {
         didSet { UserDefaults.standard.set(activeModelID, forKey: Keys.activeModelID) }
     }
@@ -77,6 +82,7 @@ final class Settings: ObservableObject {
         pythonPath = defaults.string(forKey: Keys.pythonPath) ?? "python/.venv/bin/python"
         useTypingFallback = defaults.object(forKey: Keys.useTypingFallback) as? Bool ?? false
         prewarmOnLaunch = defaults.object(forKey: Keys.prewarmOnLaunch) as? Bool ?? false
+        showRecordingIndicator = defaults.object(forKey: Keys.showRecordingIndicator) as? Bool ?? true
 
         activeModelID = defaults.string(forKey: Keys.activeModelID) ?? ""
         modelSetupCompleted = defaults.object(forKey: Keys.modelSetupCompleted) as? Bool ?? false

@@ -8,6 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let soundPlayer = SystemSoundPlayer()
     private let transcriptionRunner: TranscriptionRunner
     private let pasteController = PasteController()
+    private let recordingIndicator = RecordingIndicatorController()
     private let settings = Settings.shared
     private let permissionCoordinator: PermissionCoordinating
     private let modelManager: ModelManaging
@@ -48,6 +49,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.setActivationPolicy(.accessory)
         configureStatusItem()
         configureHotKeyCallbacks()
+        configureRecordingIndicator()
 
         if needsInitialSetup {
             showSetupWizard(activate: true)
@@ -124,6 +126,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         prewarm.state = settings.prewarmOnLaunch ? .on : .off
         menu.addItem(prewarm)
 
+        let indicator = NSMenuItem(title: "Show Recording Indicator", action: #selector(toggleRecordingIndicator(_:)), keyEquivalent: "")
+        indicator.target = self
+        indicator.state = settings.showRecordingIndicator ? .on : .off
+        menu.addItem(indicator)
+
         menu.addItem(NSMenuItem.separator())
 
         let quit = NSMenuItem(title: "Quit", action: #selector(quitApp), keyEquivalent: "q")
@@ -131,6 +138,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(quit)
 
         return menu
+    }
+
+    private func configureRecordingIndicator() {
+        recordingIndicator.levelProvider = { [weak self] in
+            self?.audioRecorder.normalizedLevel() ?? 0
+        }
+        recordingIndicator.onStop = { [weak self] in
+            guard let self, self.isRecording else { return }
+            self.stopRecording()
+        }
+    }
+
+    private func refreshRecordingIndicator() {
+        guard settings.showRecordingIndicator else {
+            recordingIndicator.hide()
+            return
+        }
+        if isRecording {
+            recordingIndicator.showRecording()
+        } else if isTranscribing {
+            recordingIndicator.showTranscribing()
+        } else {
+            recordingIndicator.hide()
+        }
     }
 
     private func configureHotKeyCallbacks() {
@@ -186,6 +217,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 self.isRecording = true
                 self.updateStatusIcon()
                 self.updateToggleTitle()
+                self.refreshRecordingIndicator()
                 if self.settings.soundsEnabled {
                     self.soundPlayer.playOn()
                 }
@@ -201,6 +233,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         isRecording = false
         currentRecordingURL = nil
         updateStatusIcon()
+        refreshRecordingIndicator()
         // Block new toggles while the recorder captures its short tail and finalizes the file.
         setTranscribing(true)
 
@@ -377,7 +410,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func updateStatusIcon() {
         if let button = statusItem.button {
-            button.image = StatusIcon.image(color: isRecording ? .systemRed : .systemGreen)
+            let color: NSColor = isRecording ? .systemRed : (isTranscribing ? .systemOrange : .systemGreen)
+            button.image = StatusIcon.image(color: color)
         }
     }
 
@@ -394,6 +428,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func setTranscribing(_ value: Bool) {
         isTranscribing = value
         updateToggleTitle()
+        updateStatusIcon()
+        refreshRecordingIndicator()
+    }
+
+    @objc private func toggleRecordingIndicator(_ sender: NSMenuItem) {
+        settings.showRecordingIndicator.toggle()
+        sender.state = settings.showRecordingIndicator ? .on : .off
+        refreshRecordingIndicator()
     }
 
     @objc private func selectHotKeyTrigger(_ sender: NSMenuItem) {
