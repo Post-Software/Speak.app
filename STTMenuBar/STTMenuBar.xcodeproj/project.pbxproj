@@ -10,6 +10,7 @@
 		A1A1A1A10000000100000001 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1A1A1A10000000100000011 /* AppDelegate.swift */; };
 		A1A1A1A10000000100000002 /* HotKeyMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1A1A1A10000000100000012 /* HotKeyMonitor.swift */; };
 		A1A1A1A10000000100000003 /* AudioRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1A1A1A10000000100000013 /* AudioRecorder.swift */; };
+		A1A1A1A1000000010000F001 /* RecordingIndicator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1A1A1A1000000010000F002 /* RecordingIndicator.swift */; };
 		A1A1A1A10000000100000004 /* SystemSounds.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1A1A1A10000000100000014 /* SystemSounds.swift */; };
 		A1A1A1A10000000100000005 /* PasteController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1A1A1A10000000100000015 /* PasteController.swift */; };
 		A1A1A1A10000000100000006 /* TranscriptionRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1A1A1A10000000100000016 /* TranscriptionRunner.swift */; };
@@ -59,6 +60,7 @@
 		A1A1A1A10000000100000011 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		A1A1A1A10000000100000012 /* HotKeyMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotKeyMonitor.swift; sourceTree = "<group>"; };
 		A1A1A1A10000000100000013 /* AudioRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioRecorder.swift; sourceTree = "<group>"; };
+		A1A1A1A1000000010000F002 /* RecordingIndicator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingIndicator.swift; sourceTree = "<group>"; };
 		A1A1A1A10000000100000014 /* SystemSounds.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemSounds.swift; sourceTree = "<group>"; };
 		A1A1A1A10000000100000015 /* PasteController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasteController.swift; sourceTree = "<group>"; };
 		A1A1A1A10000000100000016 /* TranscriptionRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptionRunner.swift; sourceTree = "<group>"; };
@@ -137,6 +139,7 @@
 				A1A1A1A10000000100000011 /* AppDelegate.swift */,
 				A1A1A1A10000000100000012 /* HotKeyMonitor.swift */,
 				A1A1A1A10000000100000013 /* AudioRecorder.swift */,
+				A1A1A1A1000000010000F002 /* RecordingIndicator.swift */,
 				A1A1A1A10000000100000014 /* SystemSounds.swift */,
 				A1A1A1A10000000100000015 /* PasteController.swift */,
 				A1A1A1A10000000100000016 /* TranscriptionRunner.swift */,
@@ -370,6 +373,7 @@
 				A1A1A1A10000000100000001 /* AppDelegate.swift in Sources */,
 				A1A1A1A10000000100000002 /* HotKeyMonitor.swift in Sources */,
 				A1A1A1A10000000100000003 /* AudioRecorder.swift in Sources */,
+				A1A1A1A1000000010000F001 /* RecordingIndicator.swift in Sources */,
 				A1A1A1A10000000100000004 /* SystemSounds.swift in Sources */,
 				A1A1A1A10000000100000005 /* PasteController.swift in Sources */,
 				A1A1A1A10000000100000006 /* TranscriptionRunner.swift in Sources */,
@@ -442,7 +446,7 @@
 					"@executable_path/../Frameworks",
 					"/usr/lib/swift",
 				);
-				MACOSX_DEPLOYMENT_TARGET = 11.0;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.postsoftware.speak;
 				PRODUCT_NAME = Speak;
 				SWIFT_VERSION = 5.0;
@@ -468,7 +472,7 @@
 					"@executable_path/../Frameworks",
 					"/usr/lib/swift",
 				);
-				MACOSX_DEPLOYMENT_TARGET = 11.0;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.postsoftware.speak;
 				PRODUCT_NAME = Speak;
 				SWIFT_VERSION = 5.0;
@@ -509,7 +513,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 11.0;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = Speak;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -550,7 +554,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 11.0;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				PRODUCT_NAME = Speak;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
@@ -565,7 +569,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 11.0;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.postsoftware.speak.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
@@ -580,7 +584,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 11.0;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.postsoftware.speak.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
@@ -594,7 +598,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 11.0;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.postsoftware.speak.uitests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
@@ -608,7 +612,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 11.0;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.postsoftware.speak.uitests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;

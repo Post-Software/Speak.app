@@ -8,6 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let soundPlayer = SystemSoundPlayer()
     private let transcriptionRunner: TranscriptionRunner
     private let pasteController = PasteController()
+    private let recordingIndicator = RecordingIndicatorController()
     private let settings = Settings.shared
     private let permissionCoordinator: PermissionCoordinating
     private let modelManager: ModelManaging
@@ -16,7 +17,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var isRecording = false
     private var isTranscribing = false
     private var currentRecordingURL: URL?
-    private var recordingStartedAt: Date?
 
     private var setupWizardWindowController: SetupWizardWindowController?
 
@@ -49,6 +49,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.setActivationPolicy(.accessory)
         configureStatusItem()
         configureHotKeyCallbacks()
+        configureRecordingIndicator()
 
         if needsInitialSetup {
             showSetupWizard(activate: true)
@@ -125,6 +126,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         prewarm.state = settings.prewarmOnLaunch ? .on : .off
         menu.addItem(prewarm)
 
+        let indicator = NSMenuItem(title: "Show Recording Indicator", action: #selector(toggleRecordingIndicator(_:)), keyEquivalent: "")
+        indicator.target = self
+        indicator.state = settings.showRecordingIndicator ? .on : .off
+        menu.addItem(indicator)
+
         menu.addItem(NSMenuItem.separator())
 
         let quit = NSMenuItem(title: "Quit", action: #selector(quitApp), keyEquivalent: "q")
@@ -132,6 +138,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(quit)
 
         return menu
+    }
+
+    private func configureRecordingIndicator() {
+        recordingIndicator.levelProvider = { [weak self] in
+            self?.audioRecorder.normalizedLevel() ?? 0
+        }
+        recordingIndicator.onStop = { [weak self] in
+            guard let self, self.isRecording else { return }
+            self.stopRecording()
+        }
+    }
+
+    private func refreshRecordingIndicator() {
+        guard settings.showRecordingIndicator else {
+            recordingIndicator.hide()
+            return
+        }
+        if isRecording {
+            recordingIndicator.showRecording()
+        } else if isTranscribing {
+            recordingIndicator.showTranscribing()
+        } else {
+            recordingIndicator.hide()
+        }
     }
 
     private func configureHotKeyCallbacks() {
@@ -178,60 +208,101 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 return
             }
 
-            self.transcriptionRunner.cancel()
-            self.setTranscribing(false)
+            // Toggling is blocked while a transcription runs, so the worker is idle here.
+            // Leave it running: killing it forced a full model reload on every dictation.
+            guard !self.isRecording, !self.isTranscribing else { return }
 
             do {
                 self.currentRecordingURL = try self.audioRecorder.startRecording()
-                self.recordingStartedAt = Date()
                 self.isRecording = true
                 self.updateStatusIcon()
                 self.updateToggleTitle()
+                self.refreshRecordingIndicator()
                 if self.settings.soundsEnabled {
                     self.soundPlayer.playOn()
                 }
             } catch {
                 NSLog("Failed to start recording: %@", error.localizedDescription)
+                self.showAlert(title: "Could Not Start Recording", message: error.localizedDescription)
             }
         }
     }
 
     private func stopRecording() {
-        audioRecorder.stopRecording()
+        guard isRecording else { return }
         isRecording = false
+        currentRecordingURL = nil
         updateStatusIcon()
-        updateToggleTitle()
-        if settings.soundsEnabled {
-            soundPlayer.playOff()
+        refreshRecordingIndicator()
+        // Block new toggles while the recorder captures its short tail and finalizes the file.
+        setTranscribing(true)
+
+        audioRecorder.stopRecording { [weak self] result in
+            guard let self else { return }
+            // Play the end sound after the tail so it is not captured into the recording.
+            if self.settings.soundsEnabled {
+                self.soundPlayer.playOff()
+            }
+
+            switch result {
+            case .failure(let error):
+                self.setTranscribing(false)
+                NSLog("Failed to finish recording: %@", error.localizedDescription)
+            case .success(let summary):
+                self.transcribeRecording(summary)
+            }
+        }
+    }
+
+    private func transcribeRecording(_ summary: AudioRecorder.Summary) {
+        if summary.looksSilent {
+            setTranscribing(false)
+            try? FileManager.default.removeItem(at: summary.url)
+            guard summary.duration >= 1.0 else { return }
+            showAlert(
+                title: "No Audio From Microphone",
+                message: "Speak recorded \(Self.formatSeconds(summary.duration)) from \"\(summary.inputDeviceName)\" but it was silent. Check that the right microphone is selected in System Settings > Sound > Input and that it is not muted."
+            )
+            return
         }
 
-        guard let audioURL = currentRecordingURL else { return }
-        let recordingDuration = Date().timeIntervalSince(recordingStartedAt ?? Date())
-        recordingStartedAt = nil
-
-        setTranscribing(true)
-        transcriptionRunner.transcribe(audioURL: audioURL) { [weak self] result in
+        transcriptionRunner.transcribe(audioURL: summary.url) { [weak self] result in
             guard let self else { return }
             self.setTranscribing(false)
 
             switch result {
             case .success(let text):
                 guard !text.isEmpty else {
-                    if recordingDuration < 5.0 {
+                    // Keep the file so a failed recording can be inspected.
+                    NSLog("Transcription returned no text for %@ (%.2fs, peak %.4f)", summary.url.path, summary.duration, summary.peak)
+                    if summary.duration < 5.0 {
                         return
                     }
-                    let alert = NSAlert()
-                    alert.messageText = "No Transcription Output"
-                    alert.informativeText = "The transcription completed but returned no text. Try a longer or louder recording."
-                    alert.addButton(withTitle: "OK")
-                    alert.runModal()
+                    self.showAlert(
+                        title: "No Transcription Output",
+                        message: "The transcription completed but returned no text. Try a longer or louder recording."
+                    )
                     return
                 }
+                try? FileManager.default.removeItem(at: summary.url)
                 self.pasteController.insertText(text)
             case .failure(let error):
                 self.handleTranscriptionError(error)
             }
         }
+    }
+
+    private static func formatSeconds(_ seconds: TimeInterval) -> String {
+        String(format: "%.1f seconds", seconds)
+    }
+
+    private func showAlert(title: String, message: String) {
+        if isUITestMode { return }
+        let alert = NSAlert()
+        alert.messageText = title
+        alert.informativeText = message
+        alert.addButton(withTitle: "OK")
+        alert.runModal()
     }
 
     static func shouldRouteParakeetFailureToSetup(message: String) -> Bool {
@@ -339,7 +410,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func updateStatusIcon() {
         if let button = statusItem.button {
-            button.image = StatusIcon.image(color: isRecording ? .systemRed : .systemGreen)
+            let color: NSColor = isRecording ? .systemRed : (isTranscribing ? .systemOrange : .systemGreen)
+            button.image = StatusIcon.image(color: color)
         }
     }
 
@@ -356,6 +428,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func setTranscribing(_ value: Bool) {
         isTranscribing = value
         updateToggleTitle()
+        updateStatusIcon()
+        refreshRecordingIndicator()
+    }
+
+    @objc private func toggleRecordingIndicator(_ sender: NSMenuItem) {
+        settings.showRecordingIndicator.toggle()
+        sender.state = settings.showRecordingIndicator ? .on : .off
+        refreshRecordingIndicator()
     }
 
     @objc private func selectHotKeyTrigger(_ sender: NSMenuItem) {
